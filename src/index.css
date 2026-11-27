@@ -1,0 +1,792 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Hind Siliguri', 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+  
+  .font-mono-numbers {
+    font-family: 'Outfit', 'Plus Jakarta Sans', 'JetBrains Mono', sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .font-num {
+    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    font-feature-settings: "tnum";
+    font-variant-numeric: tabular-nums;
+  }
+
+  #active-print-portal {
+    display: none;
+  }
+
+  .tctt-protected-photo {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+}
+
+@keyframes oceanWaveSlide {
+  0% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(-25%, -4px, 0) scaleY(1.08);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0) scaleY(1);
+  }
+}
+
+@keyframes oceanWaveSlideReverse {
+  0% {
+    transform: translate3d(-50%, 2px, 0) scaleY(1.04);
+  }
+  50% {
+    transform: translate3d(-25%, -5px, 0) scaleY(0.95);
+  }
+  100% {
+    transform: translate3d(0, 2px, 0) scaleY(1.04);
+  }
+}
+
+.animate-ocean-wave-slow {
+  animation: oceanWaveSlide 16s ease-in-out infinite;
+}
+
+.animate-ocean-wave-mid {
+  animation: oceanWaveSlideReverse 11s ease-in-out infinite;
+}
+
+.animate-ocean-wave-fast {
+  animation: oceanWaveSlide 7.5s ease-in-out infinite;
+}
+
+@keyframes greenBeaconBlink {
+  0%, 100% {
+    opacity: 1;
+    background-color: #22c55e;
+    box-shadow: 0 0 10px 2px rgba(34, 197, 94, 0.85);
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.18;
+    background-color: #15803d;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+    transform: scale(0.82);
+  }
+}
+
+.animate-green-blink {
+  animation: greenBeaconBlink 1.15s ease-in-out infinite;
+}
+
+@keyframes breakingNewsTicker {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-breaking-ticker {
+  display: inline-flex;
+  width: max-content;
+  animation: breakingNewsTicker 85s linear infinite;
+}
+
+.animate-breaking-ticker:hover {
+  animation-play-state: paused;
+}
+
+@keyframes tcttCharShakeLeftRight {
+  0% {
+    opacity: 0;
+    transform: translateX(-22px) scale(0.94);
+  }
+  14% {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg) scale(1);
+  }
+  26% {
+    transform: translateX(-10px) rotate(-7deg);
+  }
+  38% {
+    transform: translateX(10px) rotate(7deg);
+  }
+  50% {
+    transform: translateX(-9px) rotate(-6deg);
+  }
+  62% {
+    transform: translateX(9px) rotate(6deg);
+  }
+  74% {
+    transform: translateX(-6px) rotate(-4deg);
+  }
+  86% {
+    transform: translateX(6px) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes tcttCharHappySmile {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.9);
+  }
+  28% {
+    opacity: 1;
+    transform: translateY(-6px) rotate(-2deg) scale(1.04);
+  }
+  52% {
+    transform: translateY(2px) rotate(2deg) scale(1.01);
+  }
+  74% {
+    transform: translateY(-4px) rotate(-1deg) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes tcttSmileBadgePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) translateY(8px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.12) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes tcttSparkleFloat {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(-5px) scale(1.15);
+    opacity: 1;
+  }
+}
+
+.tctt-char-shake-head {
+  transform-origin: center bottom;
+  animation: tcttCharShakeLeftRight 2.4s ease-in-out 1 forwards;
+}
+
+.tctt-char-happy-smile {
+  transform-origin: center bottom;
+  animation: tcttCharHappySmile 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tctt-smile-pop {
+  animation: tcttSmileBadgePop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tctt-sparkle-float {
+  animation: tcttSparkleFloat 1.8s ease-in-out infinite;
+}
+
+/* Toto Company Birthday Countdown Section (Scoped) */
+.tctt-bday-font {
+  font-family: 'Poppins', 'Hind Siliguri', sans-serif;
+}
+
+.tctt-bday-outer {
+  width: min(950px, 100%);
+  min-height: 680px;
+  margin: 0 auto;
+  border: 2px solid #ffffff;
+  padding: 22px;
+  display: flex;
+}
+
+.tctt-bday-outer.tctt-bday-outer-compact {
+  min-height: 0;
+  padding: 14px;
+}
+
+.tctt-bday-scene {
+  width: 100%;
+  border: 2px solid #ffffff;
+  border-radius: 5px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 12px;
+  background: radial-gradient(ellipse at center, #30283e 0%, #1b1827 72%);
+}
+
+.tctt-bday-scene.tctt-bday-scene-compact {
+  padding: 22px 12px 24px;
+}
+
+.tctt-bday-heading h1 {
+  font-size: clamp(22px, 5vw, 36px);
+  color: #f4d9ff;
+  margin-top: 9px;
+  text-shadow: 0 0 18px #b65bff;
+}
+
+.tctt-bday-heading-anim {
+  animation: tcttBdayDown 1.2s ease both;
+}
+
+.tctt-bday-cake-stage {
+  position: relative;
+  width: 195px;
+  height: 185px;
+  margin-top: 34px;
+  margin-bottom: 4px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tctt-bday-cake-svg {
+  width: 195px;
+  height: 185px;
+  overflow: visible;
+  filter: drop-shadow(0 7px 9px rgba(0, 0, 0, 0.27));
+}
+
+.tctt-bday-tier {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tctt-bday-active .tctt-bday-tier-bottom {
+  animation: tcttBdayTierBottom 1s cubic-bezier(0.2, 0.8, 0.25, 1) 0.4s forwards;
+}
+
+.tctt-bday-active .tctt-bday-tier-middle {
+  animation: tcttBdayTierMiddle 0.9s cubic-bezier(0.2, 0.8, 0.25, 1) 2.2s forwards;
+}
+
+.tctt-bday-active .tctt-bday-tier-top {
+  animation: tcttBdayTierTop 0.8s cubic-bezier(0.2, 0.8, 0.25, 1) 3.9s forwards;
+}
+
+.tctt-bday-icing-drip {
+  stroke: #fff7f4;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.tctt-bday-active .tctt-bday-tier-bottom .tctt-bday-icing-drip {
+  animation: tcttBdayIcingFlow 0.7s ease 1.45s forwards;
+}
+
+.tctt-bday-active .tctt-bday-tier-middle .tctt-bday-icing-drip {
+  animation: tcttBdayIcingFlow 0.7s ease 3.15s forwards;
+}
+
+.tctt-bday-active .tctt-bday-tier-top .tctt-bday-icing-drip {
+  animation: tcttBdayIcingFlow 0.65s ease 4.75s forwards;
+}
+
+.tctt-bday-candle-four {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.tctt-bday-active .tctt-bday-candle-four {
+  animation: tcttBdayCandlePop 0.85s ease 5.45s forwards;
+}
+
+.tctt-bday-plate {
+  opacity: 0;
+}
+
+.tctt-bday-active .tctt-bday-plate {
+  animation: tcttBdayPlateShow 0.5s ease 0.2s forwards;
+}
+
+.tctt-bday-wish {
+  text-align: center;
+  margin-top: -2px;
+  z-index: 4;
+  opacity: 0;
+}
+
+.tctt-bday-active .tctt-bday-wish {
+  animation: tcttBdayUp 1.7s ease 3.5s both;
+}
+
+.tctt-bday-wish h2 {
+  font-size: clamp(19px, 4vw, 28px);
+  font-style: italic;
+  color: #f5cce9;
+  text-shadow: 0 0 15px #c56dff;
+}
+
+.tctt-bday-offer {
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  max-width: 92%;
+  margin: 0 auto 10px;
+  padding: 5px 18px;
+  color: #ffe6b0;
+  font-size: clamp(12px, 2.5vw, 15px);
+  font-weight: 600;
+  line-height: 1.65;
+  text-shadow: 0 0 4px #ff9a55;
+  animation: tcttBdayOfferGlow 2s ease-in-out infinite alternate;
+}
+
+.tctt-bday-offer::before,
+.tctt-bday-offer::after {
+  content: "🔥";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 15px;
+  opacity: 0.7;
+  animation: tcttBdayFlameDance 0.9s ease-in-out infinite alternate;
+}
+
+.tctt-bday-offer::before {
+  left: -4px;
+}
+
+.tctt-bday-offer::after {
+  right: -4px;
+}
+
+.tctt-bday-timebox {
+  background: linear-gradient(145deg, #332b43, #211d30);
+  border: 1px solid #a18ab6;
+  border-radius: 12px;
+  padding: 10px 4px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.33);
+  animation: tcttBdayPop 0.8s both;
+}
+
+.tctt-bday-timebox:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.tctt-bday-timebox:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.tctt-bday-timebox:nth-child(4) {
+  animation-delay: 0.45s;
+}
+
+.tctt-bday-num {
+  display: block;
+  font-size: clamp(24px, 6vw, 34px);
+  font-weight: 700;
+  color: #f7c7e8;
+}
+
+.tctt-bday-balloon {
+  position: absolute;
+  width: 37px;
+  height: 48px;
+  bottom: -70px;
+  border-radius: 50%;
+  z-index: 3;
+  animation: tcttBdayFloatUp linear forwards;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.19));
+}
+
+.tctt-bday-balloon::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  bottom: -52px;
+  width: 1px;
+  height: 49px;
+  background: #aaaaaa;
+  transform-origin: top;
+  animation: tcttBdayStringSway 1.5s ease-in-out infinite alternate;
+}
+
+.tctt-bday-balloon::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  bottom: -5px;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 7px solid currentColor;
+}
+
+.tctt-bday-confetti {
+  position: absolute;
+  width: 5px;
+  height: 9px;
+  top: -15px;
+  z-index: 2;
+  animation: tcttBdayFall linear forwards;
+}
+
+@keyframes tcttBdayTierBottom {
+  0% { opacity: 0; transform: translateY(-190px); }
+  75% { opacity: 1; transform: translateY(5px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tcttBdayTierMiddle {
+  0% { opacity: 0; transform: translateY(-145px); }
+  75% { opacity: 1; transform: translateY(4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tcttBdayTierTop {
+  0% { opacity: 0; transform: translateY(-105px); }
+  75% { opacity: 1; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tcttBdayIcingFlow {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes tcttBdayCandlePop {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tcttBdayPlateShow {
+  to { opacity: 1; }
+}
+
+@keyframes tcttBdayOfferGlow {
+  from { filter: brightness(1); text-shadow: 0 0 3px #ffb36b; }
+  to { filter: brightness(1.12); text-shadow: 0 0 7px #ffd18a; }
+}
+
+@keyframes tcttBdayFlameDance {
+  from { translate: 0 1px; scale: 0.9; rotate: -8deg; }
+  to { translate: 0 -3px; scale: 1.12; rotate: 8deg; }
+}
+
+@keyframes tcttBdayFloatUp {
+  0% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-340px) rotate(10deg); }
+  100% { transform: translateY(-820px) rotate(-8deg); }
+}
+
+@keyframes tcttBdayStringSway {
+  from { transform: rotate(-13deg); }
+  to { transform: rotate(13deg); }
+}
+
+@keyframes tcttBdayFall {
+  to { transform: translateY(780px) rotate(720deg); }
+}
+
+@keyframes tcttBdayDown {
+  from { opacity: 0; transform: translateY(-25px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes tcttBdayUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes tcttBdayPop {
+  from { opacity: 0; transform: translateY(30px) scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 520px) {
+  .tctt-bday-outer {
+    padding: 9px;
+    min-height: 0;
+  }
+  .tctt-bday-scene {
+    padding: 16px 6px;
+  }
+  .tctt-bday-cake-stage {
+    transform: scale(0.9);
+    margin-top: 28px;
+    margin-bottom: -4px;
+  }
+  .tctt-bday-timebox {
+    padding: 9px 2px;
+  }
+}
+
+/* 3D Door Logout Button Animation */
+.tctt-logout-btn {
+  --s: 1;
+  position: relative;
+  width: calc(280px * var(--s));
+  height: calc(100px * var(--s));
+  border: max(1px, calc(1px * var(--s))) solid #ffffff;
+  border-radius: calc(18px * var(--s));
+  background: linear-gradient(135deg, #ff3535, #b90000);
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 calc(10px * var(--s)) calc(30px * var(--s)) rgba(0, 0, 0, 0.33);
+  padding: 0;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.tctt-logout-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.tctt-logout-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.tctt-logout-btn--header {
+  --s: 0.34;
+}
+
+@media (min-width: 640px) {
+  .tctt-logout-btn--header {
+    --s: 0.4;
+  }
+}
+
+.tctt-logout-btn--sidebar {
+  --s: 0.8;
+}
+
+.tctt-logout-btn--menu {
+  --s: 0.72;
+}
+
+.tctt-logout-btn--full {
+  --s: 1;
+}
+
+.tctt-logout-group {
+  position: absolute;
+  left: calc(25px * var(--s));
+  top: calc(25px * var(--s));
+  display: flex;
+  align-items: center;
+  gap: calc(8px * var(--s));
+  z-index: 3;
+  white-space: nowrap;
+  transition: transform 1.5s ease, opacity 1s ease;
+}
+
+.tctt-logout-text {
+  font-size: calc(22px * var(--s));
+  line-height: 1;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+}
+
+.tctt-logout-person {
+  width: calc(30px * var(--s));
+  height: calc(50px * var(--s));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tctt-logout-person svg {
+  width: calc(30px * var(--s));
+  height: calc(50px * var(--s));
+}
+
+.tctt-logout-door-area {
+  position: absolute;
+  right: calc(18px * var(--s));
+  top: calc(15px * var(--s));
+  width: calc(65px * var(--s));
+  height: calc(70px * var(--s));
+  perspective: calc(600px * var(--s));
+}
+
+.tctt-logout-room {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  box-shadow: 0 0 calc(35px * var(--s)) calc(20px * var(--s)) #ffffff;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.tctt-logout-door {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, #ff5555, #a90000);
+  border: max(1px, calc(2px * var(--s))) solid #ffffff;
+  border-radius: calc(5px * var(--s));
+  transform-origin: right center;
+  transition: transform 0.9s ease;
+  z-index: 2;
+}
+
+.tctt-logout-handle {
+  position: absolute;
+  left: calc(8px * var(--s));
+  top: calc(30px * var(--s));
+  width: calc(6px * var(--s));
+  height: calc(6px * var(--s));
+  border-radius: 50%;
+  background: #ffe8a0;
+  box-shadow: 0 0 calc(6px * var(--s)) #ffe8a0;
+}
+
+.tctt-logout-btn.is-open .tctt-logout-door {
+  transform: rotateY(-110deg);
+}
+
+.tctt-logout-btn.is-open .tctt-logout-room {
+  opacity: 1;
+}
+
+.tctt-logout-btn.is-enter .tctt-logout-group {
+  transform: translateX(calc(145px * var(--s)));
+}
+
+.tctt-logout-btn.is-fade .tctt-logout-group {
+  opacity: 0;
+  transform: translateX(calc(145px * var(--s))) scale(0.75);
+}
+
+@media print {
+  /* Isolate print portal when printDocument is active */
+  body.print-active-mode > *:not(#active-print-portal) {
+    display: none !important;
+  }
+
+  body.print-active-mode #active-print-portal {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+
+  /* Hide non-printable elements */
+  .no-print,
+  nav,
+  footer,
+  aside,
+  header,
+  .print-hide {
+    display: none !important;
+  }
+  
+  /* Reset document for clean printing */
+  html, body {
+    background: white !important;
+    color: #0f172a !important;
+    overflow: visible !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Modal container reset on print */
+  #booking-modal-backdrop,
+  #search-modal-backdrop,
+  #manifest-modal-backdrop {
+    position: static !important;
+    background: transparent !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    backdrop-filter: none !important;
+  }
+
+  #booking-modal-container,
+  #search-modal-container,
+  #manifest-modal-container {
+    max-width: 100% !important;
+    width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  /* Printable Documents */
+  #printable-document,
+  #search-doc-printable,
+  #manifest-doc-printable,
+  #due-payment-receipt,
+  [data-print-clone="true"] {
+    display: block !important;
+    margin: 0 auto !important;
+    box-shadow: none !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Specific dimensions requested by user */
+  /* A5 Invoice: 148mm × 210mm (5.83in × 8.27in) */
+  .a5-invoice-container {
+    width: 148mm !important;
+    max-width: 148mm !important;
+    min-height: 205mm !important;
+    margin: 0 auto !important;
+    padding: 6mm !important;
+    box-sizing: border-box !important;
+    background: white !important;
+  }
+
+  /* Bus Ticket: Width 8.2 in × Length/Height 3.87 in (Landscape) */
+  .bus-ticket-container {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 8.2in !important;
+    max-width: 8.2in !important;
+    height: 3.87in !important;
+    max-height: 3.87in !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    background: white !important;
+  }
+
+  /* A4 Manifest Sheet: 210mm × 297mm */
+  .a4-manifest-container {
+    width: 210mm !important;
+    max-width: 210mm !important;
+    min-height: 288mm !important;
+    margin: 0 auto !important;
+    padding: 5mm !important;
+    box-sizing: border-box !important;
+    background: white !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+}

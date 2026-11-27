@@ -1,0 +1,6 @@
+{
+  "name": "Toto Company Tour & Travels - TCTT",
+  "description": "প্রিমিয়াম ট্রাভেল প্যাকেজ, লাইভ বাস সিট বুকিং, অটো-ক্যালকুলেটেড ইনভয়েস এবং TCTT ম্যানেজমেন্ট পোর্টাল।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toto Company Tour &amp; Travels (TCTT)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    @keyframes tickerMove {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: inline-flex;
+      width: max-content;
+      animation: tickerMove 36s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+
+    /* 3D Door Logout Animation (Exact User Spec) */
+    .logout-3d {
+      --s: 0.42;
+      position: relative;
+      width: calc(280px * var(--s));
+      height: calc(100px * var(--s));
+      border: 1px solid #ffffff;
+      border-radius: calc(18px * var(--s));
+      background: linear-gradient(135deg, #ff3535, #b90000);
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .logout-3d.sidebar-size { --s: 0.78; }
+    .logout-3d .group {
+      position: absolute;
+      left: calc(25px * var(--s));
+      top: calc(25px * var(--s));
+      display: flex;
+      align-items: center;
+      gap: calc(8px * var(--s));
+      z-index: 3;
+      white-space: nowrap;
+      transition: transform 1.5s ease, opacity 1s ease;
+    }
+    .logout-3d .text {
+      font-size: calc(22px * var(--s));
+      line-height: 1;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .logout-3d .person,
+    .logout-3d .person svg {
+      width: calc(30px * var(--s));
+      height: calc(50px * var(--s));
+    }
+    .logout-3d .door-area {
+      position: absolute;
+      right: calc(18px * var(--s));
+      top: calc(15px * var(--s));
+      width: calc(65px * var(--s));
+      height: calc(70px * var(--s));
+      perspective: calc(600px * var(--s));
+    }
+    .logout-3d .room {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      box-shadow: 0 0 calc(35px * var(--s)) calc(20px * var(--s)) #ffffff;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    .logout-3d .door {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #ff5555, #a90000);
+      border: max(1px, calc(2px * var(--s))) solid #ffffff;
+      border-radius: calc(5px * var(--s));
+      transform-origin: right center;
+      transition: transform 0.9s ease;
+      z-index: 2;
+    }
+    .logout-3d .handle {
+      position: absolute;
+      left: calc(8px * var(--s));
+      top: calc(30px * var(--s));
+      width: calc(6px * var(--s));
+      height: calc(6px * var(--s));
+      border-radius: 50%;
+      background: #ffe8a0;
+      box-shadow: 0 0 calc(6px * var(--s)) #ffe8a0;
+    }
+    .logout-3d.open .door { transform: rotateY(-110deg); }
+    .logout-3d.open .room { opacity: 1; }
+    .logout-3d.enter .group { transform: translateX(calc(145px * var(--s))); }
+    .logout-3d.fade .group { opacity: 0; transform: translateX(calc(145px * var(--s))) scale(0.75); }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-emerald-600 text-white font-black flex items-center justify-center shadow shrink-0 text-sm">
+          TCTT
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-slate-900 text-sm sm:text-lg leading-none truncate">Toto Company</div>
+          <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider truncate">Tour &amp; Travels (TCTT)</div>
+        </div>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-5 text-sm font-bold text-slate-700">
+        <a href="#packages-sec" class="hover:text-blue-600">ভ্রমণ প্যাকেজ</a>
+        <button onclick="openDueModal()" class="hover:text-amber-600 cursor-pointer">বাকি পরিশোধ</button>
+        <button onclick="openSearchModal()" class="hover:text-emerald-600 cursor-pointer">টিকিট ডাউনলোড</button>
+        <button onclick="openHostMemberModal()" class="hover:text-emerald-700 cursor-pointer">
+          হোস্ট (Host)/মেম্বার (Member) (<span id="nav-hm-count">12</span>)
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-host-portal" onclick="openLoginModal('host')"
+          class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow cursor-pointer">
+          হোস্ট / মেম্বার লগইন
+        </button>
+        <button id="btn-admin-portal" onclick="openLoginModal('admin')"
+          class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow cursor-pointer">
+          অ্যাডমিন লগইন
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Breaking News Bar -->
+  <div class="bg-gradient-to-r from-rose-700 via-red-600 to-rose-700 text-white text-xs sm:text-sm font-semibold py-2 overflow-hidden no-print">
+    <div class="ticker-track" id="breaking-ticker">
+      <span class="px-8">লোড হচ্ছে...</span>
+    </div>
+  </div>
+
+  <!-- TRAVELER LANDING VIEW -->
+  <main id="traveler-view" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-8 no-print">
+    <!-- Hero + Vromon Menu Bar -->
+    <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-emerald-950 text-white p-6 sm:p-10 shadow-xl">
+      <div class="max-w-3xl space-y-3">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
+          নিরাপদ ও সাশ্রয়ী বাংলাদেশ ট্যুর
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight">
+          টোটো কোম্পানি ট্যুর অ্যান্ড ট্রাভেলস (TCTT)
+        </h1>
+        <p class="text-slate-200 text-sm sm:text-base">
+          কক্সবাজার, সাজেক ভ্যালি, সুন্দরবন, সিলেট, শ্রীমঙ্গল, রাঙ্গামাটি, ভোলাগঞ্জ, সীতাকুন্ড, বান্দরবন, টাঙ্গুয়ার হাওর, পঞ্চগড়, দিনাজপুর, চট্টগ্রাম ও মাওয়া ঘাটে প্রিমিয়াম গ্রুপ এবং কাপল ট্যুর।
+        </p>
+      </div>
+
+      <!-- ভ্রমণ মেনু বার -->
+      <div class="mt-6 pt-5 border-t border-white/15 flex flex-wrap gap-2.5">
+        <a href="#packages-sec" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">
+          ভ্রমণ প্যাকেজ
+        </a>
+        <button onclick="openSearchModal()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer">
+          টিকিট ডাউনলোড / খুঁজুন
+        </button>
+        <button onclick="openDueModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer">
+          বাকি পরিশোধ
+        </button>
+        <button onclick="openHostMemberModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+          হোস্ট (Host)/মেম্বার (Member) (<span id="hero-hm-count">12</span>)
+        </button>
+      </div>
+    </section>
+
+    <!-- Packages Section -->
+    <section id="packages-sec" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">আমাদের জনপ্রিয় ট্যুর প্যাকেজ সমূহ</h2>
+          <p class="text-xs sm:text-sm text-slate-500">পছন্দের প্যাকেজ বেছে নিয়ে সাথে সাথে সিট ও ইনভয়েস বুক করুন</p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs font-bold">
+          <button onclick="setFilter('all')" id="flt-all" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white cursor-pointer">সবগুলো</button>
+          <button onclick="setFilter('1699')" id="flt-1699" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 cursor-pointer">১,৬৯৯৳ প্যাকেজ</button>
+          <button onclick="setFilter('coxs')" id="flt-coxs" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 cursor-pointer">কক্সবাজার</button>
+          <button onclick="setFilter('sajek')" id="flt-sajek" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 cursor-pointer">সাজেক</button>
+        </div>
+      </div>
+
+      <div id="packages-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="col-span-full py-12 text-center text-slate-500 font-semibold">প্যাকেজ লোড হচ্ছে...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADMIN / HOST DASHBOARD VIEW -->
+  <section id="admin-view" class="hidden flex-1 flex flex-col bg-[#f4f7fb] no-print">
+    <!-- Admin / Host Top Bar -->
+    <div class="bg-gradient-to-r from-amber-50 via-rose-50 to-purple-50 border-b border-slate-200 px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold" id="panel-role-badge">ADMIN</span>
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold text-slate-900 truncate" id="panel-user-name">TCTT Admin</div>
+          <div class="text-[11px] font-semibold text-slate-500" id="panel-user-id">admin</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="showTravelerView()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
+          ভ্রমণ সাইট
+        </button>
+        <!-- 3D Animated Logout Button (Header) -->
+        <button type="button" class="logout-3d" onclick="triggerAnimatedLogout(this)" title="Log Out">
+          <div class="group">
+            <span class="text">Log Out</span>
+            <div class="person">
+              <svg viewBox="0 0 30 50">
+                <circle cx="15" cy="7" r="6" fill="white" />
+                <path d="M15 14 L15 27 M15 18 L5 25 M15 18 L24 12 M15 27 L6 40 M15 27 L24 40" stroke="white" stroke-width="4" stroke-linecap="round" fill="none" />
+              </svg>
+            </div>
+          </div>
+          <div class="door-area"><div class="room"></div><div class="door"><div class="handle"></div></div></div>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 flex flex-col lg:flex-row">
+      <!-- Sidebar -->
+      <aside class="w-full lg:w-64 bg-gradient-to-b from-[#fef4a2] via-[#fbe5b8] to-[#f2cea8] border-b lg:border-b-0 lg:border-r border-amber-300 p-4 flex flex-col justify-between gap-4 shrink-0">
+        <div class="space-y-2">
+          <button onclick="switchAdminTab('bookings')" class="w-full text-left px-3 py-2.5 rounded-xl bg-white/80 hover:bg-white font-bold text-xs text-slate-900 shadow-sm cursor-pointer">
+            বুকিং ও ইনভয়েস তালিকা
+          </button>
+          <button onclick="switchAdminTab('hostMembers')" class="w-full text-left px-3 py-2.5 rounded-xl bg-white/80 hover:bg-white font-bold text-xs text-slate-900 shadow-sm cursor-pointer">
+            হোস্ট (Host)/মেম্বার (Member)
+          </button>
+          <button onclick="switchAdminTab('packages')" id="tab-btn-packages" class="w-full text-left px-3 py-2.5 rounded-xl bg-white/80 hover:bg-white font-bold text-xs text-slate-900 shadow-sm cursor-pointer">
+            প্যাকেজ মূল্য আপডেট
+          </button>
+        </div>
+
+        <div class="flex flex-col items-center gap-2 pt-3 border-t border-amber-400/40">
+          <button type="button" class="logout-3d sidebar-size" onclick="triggerAnimatedLogout(this)" title="Log Out">
+            <div class="group">
+              <span class="text">Log Out</span>
+              <div class="person">
+                <svg viewBox="0 0 30 50">
+                  <circle cx="15" cy="7" r="6" fill="white" />
+                  <path d="M15 14 L15 27 M15 18 L5 25 M15 18 L24 12 M15 27 L6 40 M15 27 L24 40" stroke="white" stroke-width="4" stroke-linecap="round" fill="none" />
+                </svg>
+              </div>
+            </div>
+            <div class="door-area"><div class="room"></div><div class="door"><div class="handle"></div></div></div>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Admin Main Content -->
+      <div class="flex-1 p-4 sm:p-6 overflow-x-auto space-y-6">
+        <div id="admin-tab-bookings" class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-slate-900">সকল বুকিং ও ইনভয়েস</h2>
+            <button onclick="loadAdminBookings()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer">রিফ্রেশ</button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                <tr>
+                  <th class="p-3">ইনভয়েস</th>
+                  <th class="p-3">যাত্রী ও মোবাইল</th>
+                  <th class="p-3">প্যাকেজ</th>
+                  <th class="p-3">সিট</th>
+                  <th class="p-3">মোট / জমা / বাকি</th>
+                  <th class="p-3">স্ট্যাটাস</th>
+                </tr>
+              </thead>
+              <tbody id="admin-bookings-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="admin-tab-hostMembers" class="hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-slate-900">হোস্ট (Host)/মেম্বার (Member) তালিকা</h2>
+            <button onclick="openHostMemberModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+              + এডিট / নতুন যোগ করুন
+            </button>
+          </div>
+          <div id="admin-hm-preview" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div id="admin-tab-packages" class="hidden space-y-4">
+          <h2 class="text-lg font-extrabold text-slate-900">প্যাকেজ রেট আপডেট</h2>
+          <div id="admin-packages-editor" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING MODAL -->
+  <div id="booking-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base" id="bk-pkg-title">বুকিং</h3>
+          <p class="text-xs text-slate-300" id="bk-pkg-sub"></p>
+        </div>
+        <button onclick="closeModal('booking-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-rose-600 text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold">
+          <button onclick="selectCategory('single')" id="cat-single" class="p-2.5 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 cursor-pointer">সিঙ্গেল</button>
+          <button onclick="selectCategory('friends')" id="cat-friends" class="p-2.5 rounded-xl border border-slate-200 text-slate-700 cursor-pointer">বন্ধু মহল</button>
+          <button onclick="selectCategory('couple')" id="cat-couple" class="p-2.5 rounded-xl border border-slate-200 text-slate-700 cursor-pointer">কাপল</button>
+          <button onclick="selectCategory('family')" id="cat-family" class="p-2.5 rounded-xl border border-slate-200 text-slate-700 cursor-pointer">ফ্যামিলি</button>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold text-slate-700 mb-2">বাসের সিট নির্বাচন করুন (৪০ সিট):</div>
+          <div id="seat-map" class="grid grid-cols-4 gap-1.5 max-w-xs mx-auto bg-slate-50 p-3 rounded-2xl border border-slate-200"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">যাত্রীর নাম *</label>
+            <input id="bk-name" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="আপনার পূর্ণ নাম" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">মোবাইল নম্বর *</label>
+            <input id="bk-phone" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="017XXXXXXXX" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">অগ্রিম পেমেন্ট (৳)</label>
+            <input id="bk-paid" type="number" min="0" value="500" oninput="recalcBookingTotal()" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>মোট মূল্য: <strong id="bk-total" class="text-base text-blue-800">৳ ০</strong></div>
+          <div>বাকি থাকবে: <strong id="bk-due" class="text-base text-rose-700">৳ ০</strong></div>
+        </div>
+
+        <button onclick="submitBooking()" id="bk-submit-btn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm cursor-pointer">
+          বুকিং কনফার্ম ও ইনভয়েস তৈরি করুন
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOST / MEMBER DIRECTORY MODAL -->
+  <div id="host-member-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-emerald-800 to-teal-700 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base sm:text-lg">হোস্ট (Host)/মেম্বার (Member) (<span id="modal-hm-count">12</span>)</h3>
+          <p class="text-xs text-emerald-100" id="modal-hm-sub">টোটো কোম্পানি ট্যুর অ্যান্ড ট্রাভেলস (পাসপোর্ট ছবি ও নাম)</p>
+        </div>
+        <button onclick="closeModal('host-member-modal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-rose-600 text-white font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <div class="flex flex-col sm:flex-row gap-2 justify-between">
+          <input id="hm-search" type="text" oninput="renderHostMembersModal()" placeholder="নাম দিয়ে খুঁজুন..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:w-72" />
+          <button id="hm-add-btn" onclick="openHostMemberForm()" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+            + নতুন হোস্ট/মেম্বার যোগ
+          </button>
+        </div>
+
+        <!-- Admin Add/Edit Form -->
+        <div id="hm-form-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+          <input type="hidden" id="hm-edit-id" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <input id="hm-f-name" type="text" placeholder="পূর্ণ নাম *" class="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            <select id="hm-f-gender" class="px-3 py-2 rounded-lg border border-slate-300 bg-white">
+              <option value="male">ছেলে (Male)</option>
+              <option value="female">মেয়ে (Female)</option>
+            </select>
+            <input id="hm-f-phone" type="text" placeholder="মোবাইল নম্বর" class="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            <input id="hm-f-nid" type="text" placeholder="NID / জন্মনিবন্ধন" class="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            <input id="hm-f-address" type="text" placeholder="ঠিকানা" class="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            <input id="hm-f-rec" type="text" placeholder="কার মাধ্যমে" class="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            <input id="hm-f-staffid" type="text" placeholder="লগইন আইডি (যেমন: TCTT-HOST-113)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            <input id="hm-f-pin" type="text" placeholder="লগইন পিন (ডিফল্ট: 1234)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            <input id="hm-f-photo" type="text" placeholder="ছবির URL (খালি রাখলে পাসপোর্ট ছবি)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div class="flex gap-2">
+            <button onclick="saveHostMemberFromForm()" class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold cursor-pointer">সেভ করুন</button>
+            <button onclick="closeHostMemberForm()" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-xs font-bold cursor-pointer">বাতিল</button>
+          </div>
+        </div>
+
+        <div id="hm-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN MODAL -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg text-slate-900" id="login-modal-title">অ্যাডমিন লগইন</h3>
+        <button onclick="closeModal('login-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-600 hover:text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <input id="login-id" type="text" placeholder="আইডি (Admin এর জন্য admin / Host এর জন্য TCTT-HOST-101)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
+      <input id="login-pin" type="password" placeholder="পিন / পাসওয়ার্ড (ডিফল্ট: 1234)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
+      <p id="login-err" class="hidden text-xs font-bold text-rose-600"></p>
+      <button onclick="submitLogin()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm cursor-pointer">লগইন করুন</button>
+    </div>
+  </div>
+
+  <!-- SEARCH / TICKET DOWNLOAD & DUE MODAL -->
+  <div id="search-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg text-slate-900" id="search-modal-title">টিকিট খুঁজুন ও প্রিন্ট করুন</h3>
+        <button onclick="closeModal('search-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-600 hover:text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="srch-input" type="text" placeholder="ইনভয়েস নম্বর (TCTT-...) বা মোবাইল নম্বর লিখুন" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" />
+        <button onclick="runSearchBooking()" class="px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">খুঁজুন</button>
+      </div>
+      <div id="srch-results" class="space-y-3 max-h-96 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <script>
+    var STATE = {
+      packages: [],
+      hostMembers: [],
+      breakingNews: '',
+      filter: 'all',
+      session: null, // { role: 'admin'|'host', name, memberId }
+      activeBookingPkg: null,
+      bookingCategory: 'single',
+      selectedSeats: [],
+      loginMode: 'admin',
+      searchMode: 'ticket'
+    };
+
+    var MALE_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150"><rect width="120" height="150" fill="#eef2ff"/><circle cx="60" cy="52" r="24" fill="#f3c6a5"/><path d="M36 44c2-18 46-22 48 0-8-10-40-10-48 0z" fill="#2c1e16"/><path d="M24 148c4-32 22-46 36-46s32 14 36 46z" fill="#1d4ed8"/><rect x="46" y="47" width="12" height="9" rx="2" fill="none" stroke="#1e293b" stroke-width="2"/><rect x="62" y="47" width="12" height="9" rx="2" fill="none" stroke="#1e293b" stroke-width="2"/><path d="M51 67c5 4 13 4 18 0" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/></svg>');
+    var FEMALE_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150"><rect width="120" height="150" fill="#fdf2f8"/><path d="M30 58c0-26 60-26 60 0v32c0 8-60 8-60 0z" fill="#5b3a29"/><circle cx="60" cy="54" r="22" fill="#f5ccb0"/><path d="M24 148c5-30 22-44 36-44s31 14 36 44z" fill="#64748b"/><path d="M52 67c5 4 11 4 16 0" stroke="#9f1239" stroke-width="2" fill="none" stroke-linecap="round"/></svg>');
+
+    function resolvePhoto(m) {
+      if (m.photo && m.photo.indexOf('http') === 0) return m.photo;
+      if (m.photo && m.photo.indexOf('data:') === 0) return m.photo;
+      return m.gender === 'female' ? FEMALE_AVATAR : MALE_AVATAR;
+    }
+
+    function initApp() {
+      google.script.run.withSuccessHandler(function (res) {
+        STATE.packages = res.packages || [];
+        STATE.hostMembers = res.hostMembers || [];
+        STATE.breakingNews = res.breakingNews || '';
+        renderBreakingNews();
+        renderPackages();
+        updateMemberCounts();
+      }).getInitialData();
+    }
+
+    function renderBreakingNews() {
+      var text = STATE.breakingNews || 'Toto Company Tour & Travels (TCTT)';
+      document.getElementById('breaking-ticker').innerHTML =
+        '<span class="px-8">' + escapeHtml(text) + '</span><span class="px-8">' + escapeHtml(text) + '</span>';
+    }
+
+    function updateMemberCounts() {
+      var n = STATE.hostMembers.length;
+      document.getElementById('nav-hm-count').textContent = n;
+      document.getElementById('hero-hm-count').textContent = n;
+      document.getElementById('modal-hm-count').textContent = n;
+    }
+
+    function setFilter(f) {
+      STATE.filter = f;
+      ['all', '1699', 'coxs', 'sajek'].forEach(function (k) {
+        var el = document.getElementById('flt-' + k);
+        el.className = k === f
+          ? 'px-3 py-1.5 rounded-xl bg-blue-600 text-white cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 cursor-pointer';
+      });
+      renderPackages();
+    }
+
+    function renderPackages() {
+      var list = STATE.packages.filter(function (p) {
+        if (STATE.filter === '1699') return p.priceSingle === 1699;
+        if (STATE.filter === 'coxs') return p.id.indexOf('coxs') !== -1;
+        if (STATE.filter === 'sajek') return p.id.indexOf('sajek') !== -1;
+        return true;
+      });
+      var grid = document.getElementById('packages-grid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="col-span-full py-10 text-center text-slate-500">কোনো প্যাকেজ পাওয়া যায়নি।</div>';
+        return;
+      }
+      grid.innerHTML = list.map(function (p) {
+        return '<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">' +
+          '<div class="relative h-44 bg-slate-200">' +
+            '<img src="' + escapeHtml(p.image) + '" class="w-full h-full object-cover" alt="' + escapeHtml(p.title) + '" />' +
+            '<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold shadow">' + escapeHtml(p.badge) + '</span>' +
+          '</div>' +
+          '<div class="p-4 flex-1 flex flex-col justify-between gap-3">' +
+            '<div>' +
+              '<div class="text-[11px] font-bold text-blue-600">' + escapeHtml(p.destination) + ' • ' + escapeHtml(p.duration) + '</div>' +
+              '<h3 class="font-extrabold text-slate-900 text-sm sm:text-base mt-1">' + escapeHtml(p.title) + '</h3>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-1.5 text-[11px] bg-slate-50 p-2.5 rounded-xl border border-slate-100">' +
+              '<div>সিঙ্গেল: <strong>৳' + p.priceSingle + '</strong></div>' +
+              '<div>বন্ধু মহল: <strong>৳' + p.priceFriends + '</strong></div>' +
+              '<div>কাপল: <strong class="text-rose-700">৳' + p.priceCouple + '</strong></div>' +
+              '<div>ফ্যামিলি: <strong>৳' + p.priceFamily + '</strong></div>' +
+            '</div>' +
+            '<button onclick="openBookingModal(\'' + p.id + '\')" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">সিট বুক করুন</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function openBookingModal(pkgId) {
+      var pkg = STATE.packages.find(function (p) { return p.id === pkgId; });
+      if (!pkg) return;
+      STATE.activeBookingPkg = pkg;
+      STATE.bookingCategory = 'single';
+      STATE.selectedSeats = [];
+      document.getElementById('bk-pkg-title').textContent = pkg.title;
+      document.getElementById('bk-pkg-sub').textContent = pkg.destination + ' • ' + pkg.duration;
+      selectCategory('single');
+      renderSeatMap();
+      document.getElementById('booking-modal').classList.remove('hidden');
+    }
+
+    function selectCategory(cat) {
+      STATE.bookingCategory = cat;
+      ['single', 'friends', 'couple', 'family'].forEach(function (k) {
+        var el = document.getElementById('cat-' + k);
+        el.className = k === cat
+          ? 'p-2.5 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 cursor-pointer'
+          : 'p-2.5 rounded-xl border border-slate-200 text-slate-700 cursor-pointer';
+      });
+      recalcBookingTotal();
+    }
+
+    function renderSeatMap() {
+      var rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+      var booked = (STATE.activeBookingPkg && STATE.activeBookingPkg.bookedSeats) || [];
+      var html = '';
+      rows.forEach(function (r) {
+        [1, 2, 3, 4].forEach(function (c) {
+          var code = r + c;
+          var isBooked = booked.indexOf(code) !== -1;
+          var isSel = STATE.selectedSeats.indexOf(code) !== -1;
+          var cls = isBooked
+            ? 'bg-slate-300 text-slate-500 cursor-not-allowed'
+            : isSel
+              ? 'bg-emerald-600 text-white cursor-pointer'
+              : 'bg-white border border-slate-300 text-slate-800 hover:border-blue-500 cursor-pointer';
+          html += '<button type="button" ' + (isBooked ? 'disabled' : 'onclick="toggleSeat(\'' + code + '\')"') +
+            ' class="py-1.5 rounded-lg text-[11px] font-bold ' + cls + '">' + code + '</button>';
+        });
+      });
+      document.getElementById('seat-map').innerHTML = html;
+      recalcBookingTotal();
+    }
+
+    function toggleSeat(code) {
+      var idx = STATE.selectedSeats.indexOf(code);
+      if (idx === -1) STATE.selectedSeats.push(code);
+      else STATE.selectedSeats.splice(idx, 1);
+      renderSeatMap();
+    }
+
+    function getUnitPrice() {
+      var p = STATE.activeBookingPkg;
+      if (!p) return 0;
+      if (STATE.bookingCategory === 'friends') return p.priceFriends;
+      if (STATE.bookingCategory === 'couple') return p.priceCouple;
+      if (STATE.bookingCategory === 'family') return p.priceFamily;
+      return p.priceSingle;
+    }
+
+    function recalcBookingTotal() {
+      var qty = Math.max(1, STATE.selectedSeats.length);
+      var total = getUnitPrice() * qty;
+      var paid = Math.max(0, Number(document.getElementById('bk-paid').value || 0));
+      var due = Math.max(0, total - paid);
+      document.getElementById('bk-total').textContent = '৳ ' + total;
+      document.getElementById('bk-due').textContent = '৳ ' + due;
+      return { qty: qty, total: total, paid: paid };
+    }
+
+    function submitBooking() {
+      var name = document.getElementById('bk-name').value.trim();
+      var phone = document.getElementById('bk-phone').value.trim();
+      if (!name || !phone) { alert('নাম ও মোবাইল নম্বর দিন।'); return; }
+      if (!STATE.selectedSeats.length) { alert('কমপক্ষে ১টি সিট সিলেক্ট করুন।'); return; }
+      var calc = recalcBookingTotal();
+      var btn = document.getElementById('bk-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'সংরক্ষণ হচ্ছে...';
+
+      google.script.run.withSuccessHandler(function (res) {
+        btn.disabled = false;
+        btn.textContent = 'বুকিং কনফার্ম ও ইনভয়েস তৈরি করুন';
+        if (res && res.ok) {
+          STATE.activeBookingPkg.bookedSeats = STATE.activeBookingPkg.bookedSeats.concat(STATE.selectedSeats);
+          closeModal('booking-modal');
+          alert('বুকিং সফল! আপনার ইনভয়েস নম্বর: ' + res.booking.invoiceNo);
+        }
+      }).createBooking({
+        packageId: STATE.activeBookingPkg.id,
+        packageTitle: STATE.activeBookingPkg.title,
+        category: STATE.bookingCategory,
+        quantity: calc.qty,
+        seats: STATE.selectedSeats,
+        passengerName: name,
+        phone: phone,
+        totalAmount: calc.total,
+        paidAmount: calc.paid
+      });
+    }
+
+    /* Host/Member Modal */
+    function openHostMemberModal() {
+      var isAdmin = STATE.session && STATE.session.role === 'admin';
+      document.getElementById('hm-add-btn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('hm-form-box').classList.add('hidden');
+      document.getElementById('modal-hm-sub').textContent = isAdmin
+        ? 'অ্যাডমিন প্যানেল — সব তথ্য দেখুন, এডিট ও ডিলিট করুন'
+        : 'টোটো কোম্পানি ট্যুর অ্যান্ড ট্রাভেলসের তালিকাভুক্ত হোস্ট ও মেম্বার (পাসপোর্ট ছবি ও নাম)';
+      renderHostMembersModal();
+      document.getElementById('host-member-modal').classList.remove('hidden');
+    }
+
+    function renderHostMembersModal() {
+      var q = (document.getElementById('hm-search').value || '').trim().toLowerCase();
+      var isAdmin = STATE.session && STATE.session.role === 'admin';
+      var list = STATE.hostMembers.filter(function (m) {
+        return !q || m.name.toLowerCase().indexOf(q) !== -1 || (isAdmin && String(m.phone).toLowerCase().indexOf(q) !== -1);
+      });
+      var grid = document.getElementById('hm-grid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="col-span-full py-10 text-center text-slate-500 text-xs">কোনো হোস্ট বা মেম্বার পাওয়া যায়নি।</div>';
+        return;
+      }
+
+      if (!isAdmin) {
+        // Traveler view: ONLY passport photo + name
+        grid.innerHTML = list.map(function (m, idx) {
+          return '<div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex items-center gap-3.5 shadow-sm">' +
+            '<div class="relative shrink-0">' +
+              '<img src="' + resolvePhoto(m) + '" class="w-16 h-20 rounded-xl object-cover border-2 border-emerald-200 bg-white" alt="' + escapeHtml(m.name) + '" />' +
+              '<span class="absolute -bottom-1.5 -right-1.5 px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold">#' + (idx + 1) + '</span>' +
+            '</div>' +
+            '<h4 class="font-extrabold text-sm text-slate-900 leading-snug">' + escapeHtml(m.name) + '</h4>' +
+          '</div>';
+        }).join('');
+      } else {
+        // Admin view: full details + edit/delete
+        grid.innerHTML = list.map(function (m) {
+          return '<div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-2.5">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="flex items-center gap-3">' +
+                '<img src="' + resolvePhoto(m) + '" class="w-16 h-20 rounded-xl object-cover border-2 border-emerald-200 bg-white shrink-0" />' +
+                '<div>' +
+                  '<h4 class="font-extrabold text-sm text-slate-900">' + escapeHtml(m.name) + '</h4>' +
+                  '<p class="text-[11px] font-bold text-blue-700">' + escapeHtml(m.staffId || m.id) + '</p>' +
+                  '<p class="text-[11px] text-slate-600">' + escapeHtml(m.phone) + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex gap-1">' +
+                '<button onclick="editHostMember(\'' + m.id + '\')" class="px-2 py-1 rounded bg-blue-100 text-blue-700 text-[11px] font-bold cursor-pointer">Edit</button>' +
+                '<button onclick="removeHostMember(\'' + m.id + '\')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-[11px] font-bold cursor-pointer">Del</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="text-[11px] text-slate-600 space-y-0.5 border-t border-slate-200 pt-2">' +
+              '<div>NID: ' + escapeHtml(m.nid) + '</div>' +
+              '<div>ঠিকানা: ' + escapeHtml(m.address) + '</div>' +
+              '<div>রেফারেন্স: ' + escapeHtml(m.recommender) + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+    }
+
+    function openHostMemberForm() {
+      document.getElementById('hm-edit-id').value = '';
+      ['hm-f-name', 'hm-f-phone', 'hm-f-nid', 'hm-f-address', 'hm-f-rec', 'hm-f-staffid', 'hm-f-pin', 'hm-f-photo'].forEach(function (id) {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('hm-f-gender').value = 'male';
+      document.getElementById('hm-form-box').classList.remove('hidden');
+    }
+
+    function editHostMember(id) {
+      var m = STATE.hostMembers.find(function (x) { return x.id === id; });
+      if (!m) return;
+      document.getElementById('hm-edit-id').value = m.id;
+      document.getElementById('hm-f-name').value = m.name || '';
+      document.getElementById('hm-f-gender').value = m.gender || 'male';
+      document.getElementById('hm-f-phone').value = m.phone || '';
+      document.getElementById('hm-f-nid').value = m.nid || '';
+      document.getElementById('hm-f-address').value = m.address || '';
+      document.getElementById('hm-f-rec').value = m.recommender || '';
+      document.getElementById('hm-f-staffid').value = m.staffId || '';
+      document.getElementById('hm-f-photo').value = (m.photo && m.photo.indexOf('http') === 0) ? m.photo : '';
+      document.getElementById('hm-form-box').classList.remove('hidden');
+    }
+
+    function closeHostMemberForm() {
+      document.getElementById('hm-form-box').classList.add('hidden');
+    }
+
+    function saveHostMemberFromForm() {
+      var name = document.getElementById('hm-f-name').value.trim();
+      if (!name) { alert('নাম লিখুন।'); return; }
+      google.script.run.withSuccessHandler(function (list) {
+        STATE.hostMembers = list || [];
+        updateMemberCounts();
+        closeHostMemberForm();
+        renderHostMembersModal();
+        renderAdminHostMembers();
+      }).saveHostMember({
+        id: document.getElementById('hm-edit-id').value || '',
+        name: name,
+        gender: document.getElementById('hm-f-gender').value,
+        phone: document.getElementById('hm-f-phone').value.trim(),
+        nid: document.getElementById('hm-f-nid').value.trim(),
+        address: document.getElementById('hm-f-address').value.trim(),
+        recommender: document.getElementById('hm-f-rec').value.trim(),
+        staffId: document.getElementById('hm-f-staffid').value.trim(),
+        pin: document.getElementById('hm-f-pin').value.trim(),
+        photo: document.getElementById('hm-f-photo').value.trim()
+      });
+    }
+
+    function removeHostMember(id) {
+      if (!confirm('সদস্যটি ডিলিট করতে চান?')) return;
+      google.script.run.withSuccessHandler(function (list) {
+        STATE.hostMembers = list || [];
+        updateMemberCounts();
+        renderHostMembersModal();
+        renderAdminHostMembers();
+      }).deleteHostMember(id);
+    }
+
+    /* Search & Due Payment */
+    function openSearchModal() {
+      STATE.searchMode = 'ticket';
+      document.getElementById('search-modal-title').textContent = 'টিকিট খুঁজুন ও প্রিন্ট করুন';
+      document.getElementById('srch-results').innerHTML = '';
+      document.getElementById('search-modal').classList.remove('hidden');
+    }
+
+    function openDueModal() {
+      STATE.searchMode = 'due';
+      document.getElementById('search-modal-title').textContent = 'বাকি পেমেন্ট পরিশোধ';
+      document.getElementById('srch-results').innerHTML = '';
+      document.getElementById('search-modal').classList.remove('hidden');
+    }
+
+    function runSearchBooking() {
+      var q = document.getElementById('srch-input').value.trim();
+      google.script.run.withSuccessHandler(function (rows) {
+        var box = document.getElementById('srch-results');
+        if (!rows || !rows.length) {
+          box.innerHTML = '<div class="text-xs text-slate-500 text-center py-6">কোনো বুকিং পাওয়া যায়নি।</div>';
+          return;
+        }
+        box.innerHTML = rows.map(function (b) {
+          return '<div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-xs space-y-1.5">' +
+            '<div class="flex justify-between font-extrabold text-slate-900"><span>' + escapeHtml(b.invoiceNo) + '</span><span>' + escapeHtml(b.status) + '</span></div>' +
+            '<div>নাম: ' + escapeHtml(b.passengerName) + ' (' + escapeHtml(b.phone) + ')</div>' +
+            '<div>প্যাকেজ: ' + escapeHtml(b.packageTitle) + ' | সিট: ' + escapeHtml(b.seats) + '</div>' +
+            '<div>মোট: ৳' + b.totalAmount + ' | জমা: ৳' + b.paidAmount + ' | বাকি: <strong class="text-rose-700">৳' + b.dueAmount + '</strong></div>' +
+            (STATE.searchMode === 'due' && Number(b.dueAmount) > 0
+              ? '<div class="flex gap-2 pt-1"><input id="pay-' + b.invoiceNo + '" type="number" value="' + b.dueAmount + '" class="w-28 px-2 py-1 rounded border border-slate-300 bg-white" /><button onclick="submitDuePayment(\'' + b.invoiceNo + '\')" class="px-3 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer">পরিশোধ</button></div>'
+              : '<button onclick="window.print()" class="mt-1 px-3 py-1 rounded bg-blue-600 text-white font-bold cursor-pointer">প্রিন্ট করুন</button>') +
+          '</div>';
+        }).join('');
+      }).searchBooking(q);
+    }
+
+    function submitDuePayment(inv) {
+      var amt = Number(document.getElementById('pay-' + inv).value || 0);
+      google.script.run.withSuccessHandler(function (res) {
+        if (res && res.ok) {
+          alert('পেমেন্ট আপডেট হয়েছে! বর্তমান বাকি: ৳' + res.dueAmount);
+          runSearchBooking();
+        }
+      }).payBookingDue(inv, amt);
+    }
+
+    /* Login & Admin/Host Panel */
+    function openLoginModal(mode) {
+      if (STATE.session && ((mode === 'admin' && STATE.session.role === 'admin') || (mode === 'host' && STATE.session.role === 'host'))) {
+        showAdminView();
+        return;
+      }
+      STATE.loginMode = mode;
+      document.getElementById('login-modal-title').textContent = mode === 'admin' ? 'অ্যাডমিন লগইন' : 'হোস্ট / মেম্বার লগইন';
+      document.getElementById('login-err').classList.add('hidden');
+      document.getElementById('login-modal').classList.remove('hidden');
+    }
+
+    function submitLogin() {
+      var id = document.getElementById('login-id').value.trim();
+      var pin = document.getElementById('login-pin').value.trim();
+      google.script.run.withSuccessHandler(function (res) {
+        if (!res || !res.ok) {
+          var err = document.getElementById('login-err');
+          err.textContent = (res && res.message) || 'লগইন ব্যর্থ হয়েছে।';
+          err.classList.remove('hidden');
+          return;
+        }
+        STATE.session = res;
+        closeModal('login-modal');
+        showAdminView();
+      }).loginPortal(STATE.loginMode, id, pin);
+    }
+
+    function showAdminView() {
+      document.getElementById('traveler-view').classList.add('hidden');
+      document.getElementById('admin-view').classList.remove('hidden');
+      document.getElementById('panel-role-badge').textContent = STATE.session.role === 'admin' ? 'ADMIN' : 'HOST';
+      document.getElementById('panel-user-name').textContent = STATE.session.name;
+      document.getElementById('panel-user-id').textContent = STATE.session.memberId;
+      document.getElementById('tab-btn-packages').classList.toggle('hidden', STATE.session.role !== 'admin');
+      loadAdminBookings();
+      renderAdminHostMembers();
+      renderAdminPackages();
+    }
+
+    function showTravelerView() {
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('traveler-view').classList.remove('hidden');
+    }
+
+    function switchAdminTab(tab) {
+      ['bookings', 'hostMembers', 'packages'].forEach(function (t) {
+        document.getElementById('admin-tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+    }
+
+    function loadAdminBookings() {
+      google.script.run.withSuccessHandler(function (rows) {
+        var tbody = document.getElementById('admin-bookings-body');
+        if (!rows || !rows.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400">এখনো কোনো বুকিং নেই।</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(function (b) {
+          return '<tr>' +
+            '<td class="p-3 font-bold">' + escapeHtml(b.invoiceNo) + '</td>' +
+            '<td class="p-3">' + escapeHtml(b.passengerName) + '<br><span class="text-slate-500">' + escapeHtml(b.phone) + '</span></td>' +
+            '<td class="p-3">' + escapeHtml(b.packageTitle) + '</td>' +
+            '<td class="p-3 font-bold">' + escapeHtml(b.seats) + '</td>' +
+            '<td class="p-3">৳' + b.totalAmount + ' / <span class="text-emerald-700">৳' + b.paidAmount + '</span> / <span class="text-rose-700">৳' + b.dueAmount + '</span></td>' +
+            '<td class="p-3 font-bold">' + escapeHtml(b.status) + '</td>' +
+          '</tr>';
+        }).join('');
+      }).getAdminBookings();
+    }
+
+    function renderAdminHostMembers() {
+      document.getElementById('admin-hm-preview').innerHTML = STATE.hostMembers.map(function (m) {
+        return '<div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center gap-3">' +
+          '<img src="' + resolvePhoto(m) + '" class="w-12 h-14 rounded-lg object-cover border border-emerald-200" />' +
+          '<div class="text-xs"><div class="font-bold text-slate-900">' + escapeHtml(m.name) + '</div><div class="text-slate-500">' + escapeHtml(m.staffId || m.id) + '</div></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderAdminPackages() {
+      document.getElementById('admin-packages-editor').innerHTML = STATE.packages.map(function (p) {
+        return '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 text-xs">' +
+          '<div class="font-extrabold text-slate-900">' + escapeHtml(p.title) + '</div>' +
+          '<div class="grid grid-cols-4 gap-2">' +
+            '<div>সিঙ্গেল<input id="pr-s-' + p.id + '" type="number" value="' + p.priceSingle + '" class="w-full mt-1 px-2 py-1 border rounded" /></div>' +
+            '<div>বন্ধু<input id="pr-fr-' + p.id + '" type="number" value="' + p.priceFriends + '" class="w-full mt-1 px-2 py-1 border rounded" /></div>' +
+            '<div>কাপল<input id="pr-c-' + p.id + '" type="number" value="' + p.priceCouple + '" class="w-full mt-1 px-2 py-1 border rounded" /></div>' +
+            '<div>ফ্যামিলি<input id="pr-fa-' + p.id + '" type="number" value="' + p.priceFamily + '" class="w-full mt-1 px-2 py-1 border rounded" /></div>' +
+          '</div>' +
+          '<button onclick="savePkgPrice(\'' + p.id + '\')" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-bold cursor-pointer">মূল্য সেভ করুন</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    function savePkgPrice(id) {
+      google.script.run.withSuccessHandler(function (pkgs) {
+        STATE.packages = pkgs || [];
+        renderPackages();
+        alert('প্যাকেজের মূল্য আপডেট হয়েছে।');
+      }).updatePackagePrices({
+        id: id,
+        priceSingle: document.getElementById('pr-s-' + id).value,
+        priceFriends: document.getElementById('pr-fr-' + id).value,
+        priceCouple: document.getElementById('pr-c-' + id).value,
+        priceFamily: document.getElementById('pr-fa-' + id).value
+      });
+    }
+
+    /* 3D Door Animated Logout (Exact Timeline) */
+    var logoutRunning = false;
+    function triggerAnimatedLogout(btn) {
+      if (logoutRunning) return;
+      logoutRunning = true;
+      btn.classList.add('open');
+      setTimeout(function () { btn.classList.add('enter'); }, 600);
+      setTimeout(function () { btn.classList.add('fade'); }, 1500);
+      setTimeout(function () { btn.classList.remove('open'); }, 2500);
+      setTimeout(function () {
+        STATE.session = null;
+        showTravelerView();
+        btn.classList.remove('enter', 'fade');
+        logoutRunning = false;
+      }, 3100);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

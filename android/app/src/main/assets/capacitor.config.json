@@ -1,0 +1,8 @@
+{
+	"appId": "com.totocompany.tctt",
+	"appName": "Toto Company TCTT",
+	"webDir": "dist",
+	"android": {
+		"allowMixedContent": true
+	}
+}
